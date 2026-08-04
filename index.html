@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#171817">
+  <title>Workshop Jam</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">WORKSHOP JAM</span>
+        <h1 id="levelTitle">Уровень 1</h1>
+      </div>
+      <button id="soundButton" class="icon-button" aria-label="Звук">♪</button>
+    </header>
+
+    <section class="status-row" aria-label="Статус игры">
+      <div class="status-card"><span>Детали</span><strong id="partsLeft">0</strong></div>
+      <div class="status-card wide"><span>Серия</span><strong id="streak">0</strong></div>
+      <div id="keyStatus" class="status-card key-status hidden"><span>Ключи</span><strong id="keys">0</strong></div>
+      <button id="restartButton" class="restart-button">Заново</button>
+    </section>
+
+    <section id="board" class="board" aria-label="Игровое поле">
+      <div class="board-grid"></div>
+      <div id="machine" class="machine"></div>
+      <div id="toast" class="toast"></div>
+    </section>
+
+    <p id="hint" class="hint"><strong>Светлая рамка</strong> — можно снять. Стрелка показывает направление движения.</p>
+
+    <section class="tray-panel">
+      <div class="tray-label"><span>Лоток</span><span id="trayCount">0 / 7</span></div>
+      <div id="tray" class="tray" aria-label="Лоток деталей"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span id="modalKicker" class="eyebrow">ГОТОВО</span>
+      <h2 id="modalTitle">Механизм разобран</h2>
+      <p id="modalText"></p>
+      <button id="modalButton" class="primary-button">Следующий уровень</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+tools/
+android/build/
+android/debug.keystore
+dist/
+*.log
+*.png
+/*.xml
+platform-tools.zip
