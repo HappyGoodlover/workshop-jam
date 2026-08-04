@@ -37,12 +37,19 @@ const LEVELS = [
     ["spring", 18, 27, 31, 16, 4, [0,1]], ["bolt", 52, 27, 31, 16, -4, [1,2]], ["gear", 34, 44, 32, 16, 0, [3,4]],
     ["plate", 5, 51, 28, 16, -5, [3]], ["spring", 67, 51, 28, 16, 5, [4]], ["bolt", 17, 69, 31, 16, 4, [5,6]],
     ["gear", 52, 69, 31, 16, -4, [5,7]], ["plate", 35, 85, 30, 12, 0, [8,9]], ["spring", 36, 24, 28, 14, 0, [1]]
+  ],
+  [
+    ["plate", 7, 7, 29, 16, -5, []], ["bolt", 36, 6, 29, 16, 2, []], ["gear", 65, 8, 28, 16, 5, []],
+    ["spring", 18, 27, 31, 16, 4, [0,1]], ["plate", 52, 27, 31, 16, -4, [1,2]], ["bolt", 34, 44, 32, 16, 0, [3,4]],
+    ["gear", 5, 51, 28, 16, -5, [3]], ["spring", 67, 51, 28, 16, 5, [4]], ["plate", 17, 69, 31, 16, 4, [5,6]],
+    ["bolt", 52, 69, 31, 16, -4, [5,7]], ["gear", 35, 85, 30, 12, 0, [8,9]], ["spring", 36, 24, 28, 14, 0, [1]]
   ]
 ];
 
 const LEVEL_DIRECTIONS = [
   ["any","any","any","any","any","any","any","any","any"],
   ["left","right","up","left","right","up","left","right","down","right","left","down"],
+  ["left","up","right","left","right","up","left","right","left","right","down","down"],
   ["left","up","right","left","right","up","left","right","left","right","down","down"],
   ["left","up","right","left","right","up","left","right","left","right","down","down"]
 ];
@@ -58,6 +65,15 @@ const LEVEL_SPECIALS = [
     1: { kind: "fragile" },
     5: { kind: "fragile" },
     10: { kind: "fragile" }
+  },
+  {
+    0: { kind: "cover", group: "core" },
+    1: { kind: "cover", group: "core" },
+    2: { kind: "cover", group: "core" },
+    5: { kind: "hidden", group: "core" },
+    8: { kind: "hidden", group: "core" },
+    9: { kind: "hidden", group: "core" },
+    10: { kind: "hidden", group: "core" }
   }
 ];
 
@@ -93,7 +109,8 @@ function startLevel(index) {
     "Снимайте яркие детали. Заблокированную деталь визуально перекрывает деталь сверху.",
     "Проведите по яркой детали в направлении стрелки. Затем откроется нижняя.",
     "Сначала снимайте яркие детали. Найдите ключ, чтобы открыть деталь с замком.",
-    "<strong>Хрупкие детали</strong> со значком ◇ извлекайте только точным свайпом по стрелке."
+    "<strong>Хрупкие детали</strong> со значком ◇ извлекайте только точным свайпом по стрелке.",
+    "Снимите три панели со значком <strong>◎</strong>, чтобы открыть скрытое ядро."
   ];
   document.getElementById("hint").innerHTML = hints[templateIndex];
   render();
@@ -106,6 +123,11 @@ function isFree(piece) {
 
 function isLocked(piece) {
   return piece.special?.kind === "lock" && !state.keys.has(piece.special.key);
+}
+
+function isHidden(piece) {
+  if (piece.special?.kind !== "hidden") return false;
+  return state.pieces.some(candidate => !candidate.removed && candidate.special?.kind === "cover" && candidate.special.group === piece.special.group);
 }
 
 function depthOf(piece, memo = new Map()) {
@@ -142,6 +164,14 @@ function pick(piece, gesture = "tap") {
     toast("Замок открыт!");
     tone(620, .08); setTimeout(() => tone(840, .12), 70);
     logEvent("key_collect", { level: state.level + 1, key: piece.special.key });
+  }
+  if (piece.special?.kind === "cover") {
+    const coversLeft = state.pieces.filter(candidate => !candidate.removed && candidate.special?.kind === "cover" && candidate.special.group === piece.special.group).length;
+    if (coversLeft === 0) {
+      toast("Внутренний слой открыт!");
+      tone(430, .08); setTimeout(() => tone(680, .12), 70);
+      logEvent("layer_reveal", { level: state.level + 1, group: piece.special.group });
+    }
   }
   state.tray.push({ type: piece.type, uid: `${piece.id}-${Date.now()}` });
   state.streak++;
@@ -207,6 +237,7 @@ function render() {
   state.pieces.forEach(piece => depthOf(piece, depthMemo));
   [...state.pieces].sort((a, b) => depthOf(b, depthMemo) - depthOf(a, depthMemo) || a.id - b.id).forEach(piece => {
     if (piece.removed) return;
+    if (isHidden(piece)) return;
     const info = TYPES[piece.type];
     const depth = depthOf(piece, depthMemo);
     const elevation = Math.max(0, 3 - depth);
@@ -216,13 +247,16 @@ function render() {
     else if (!isFree(piece)) classes.push("blocked");
     if (piece.special?.kind === "key") classes.push("key-part");
     if (piece.special?.kind === "fragile") classes.push("fragile");
+    if (piece.special?.kind === "cover") classes.push("cover-part");
+    if (piece.special?.kind === "hidden") classes.push("revealed-part");
     button.className = classes.join(" ");
     button.dataset.piece = piece.id;
     button.style.cssText = `--x:${piece.x}%;--y:${piece.y}%;--w:${piece.w}%;--h:${piece.h}%;--r:${piece.r}deg;--color:${info.color};--lift:${-elevation * 3}px;--lift-x:${3 + elevation * 2}px;--lift-y:${4 + elevation * 3}px;--shadow-alpha:${.24 + elevation * .06};--depth-scale:${1 + elevation * .012};--depth-brightness:${Math.max(.58, .88 - (depth - 1) * .1)};z-index:${100 - depth}`;
     const direction = piece.direction === "any" ? "" : `<b class="direction">${DIRECTIONS[piece.direction].icon}</b>`;
     const special = piece.special?.kind === "key" ? '<b class="special-badge">⚿</b>' : "";
     const fragile = piece.special?.kind === "fragile" ? '<b class="fragile-badge">◇</b>' : "";
-    button.innerHTML = `<span>${info.icon}</span>${direction}${special}${fragile}`;
+    const cover = piece.special?.kind === "cover" ? '<b class="cover-badge">◎</b>' : "";
+    button.innerHTML = `<span>${info.icon}</span>${direction}${special}${fragile}${cover}`;
     button.setAttribute("aria-label", `${isFree(piece) ? "Свободная" : "Заблокированная"} ${info.name} деталь`);
     button.addEventListener("pointerdown", event => {
       state.pointer = { id: event.pointerId, piece: piece.id, x: event.clientX, y: event.clientY };
