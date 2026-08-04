@@ -27,6 +27,8 @@ body {
 button { color: inherit; font: inherit; }
 
 #game {
+  position: relative;
+  isolation: isolate;
   height: 100dvh;
   max-width: 620px;
   margin: 0 auto;
@@ -66,6 +68,7 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 
 .board {
   position: relative;
+  z-index: 1;
   min-height: 0;
   overflow: hidden;
   border: 3px solid var(--ink);
@@ -214,7 +217,7 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 }
 
 .toast {
-  position: absolute; left: 50%; top: 14px; z-index: 20;
+  position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); z-index: 1000;
   transform: translate(-50%, -12px); opacity: 0;
   padding: 8px 14px; border: 2px solid var(--ink); border-radius: 20px;
   background: var(--panel); font-weight: 900; pointer-events: none;
@@ -222,7 +225,7 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-.hint { margin: 0; text-align: center; font-size: 13px; opacity: .72; }
+.hint { position: relative; z-index: 200; margin: 0; text-align: center; font-size: 13px; opacity: .72; }
 .tray-panel { padding: 10px 12px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #c9bdac; }
 .tray-label { margin-bottom: 7px; font-size: 12px; font-weight: 900; text-transform: uppercase; }
 .tray { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
@@ -236,9 +239,9 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 @keyframes pop { from{transform:scale(.5)} 70%{transform:scale(1.12)} }
 @keyframes vanish { to{transform:scale(.1) rotate(15deg); opacity:0} }
 
-.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 22px; background: rgba(23,24,23,.65); }
+.modal { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 22px; background: rgba(23,24,23,.65); }
 .modal.hidden { display: none; }
-.modal-card { width: min(420px, 100%); padding: 28px; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 9px 0 rgba(0,0,0,.35); background: var(--panel); text-align: center; }
+.modal-card { position: relative; z-index: 1; width: min(420px, 100%); padding: 28px; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 9px 0 rgba(0,0,0,.35); background: var(--panel); text-align: center; }
 .modal-card h2 { margin: 8px 0; font-family: Georgia, serif; font-size: 30px; }
 .modal-card p { line-height: 1.45; }
 .primary-button { width: 100%; margin-top: 10px; padding: 14px; background: var(--yellow); }
