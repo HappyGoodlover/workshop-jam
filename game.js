@@ -78,7 +78,7 @@ const LEVEL_SPECIALS = [
 ];
 
 const state = { level: 0, pieces: [], tray: [], streak: 0, keys: new Set(), locked: false, sound: true, pointer: null };
-const el = Object.fromEntries(["machine","tray","partsLeft","trayCount","levelTitle","streak","keys","keyStatus","toast","modal","modalKicker","modalTitle","modalText","modalButton","restartButton","soundButton"].map(id => [id, document.getElementById(id)]));
+const el = Object.fromEntries(["machine","tray","partsLeft","trayCount","levelTitle","streak","keys","keyStatus","toast","modal","modalKicker","modalTitle","modalText","modalButton","menuButton","gameMenu","closeMenuButton","restartLevelButton","restartGameButton","soundButton"].map(id => [id, document.getElementById(id)]));
 
 function startLevel(index) {
   state.level = Math.max(0, index);
@@ -309,6 +309,19 @@ function logEvent(name, data = {}) {
   localStorage.setItem("workshopJamEvents", JSON.stringify(events.slice(-500)));
 }
 
+function setMenu(open) {
+  el.gameMenu.classList.toggle("hidden", !open);
+  el.gameMenu.setAttribute("aria-hidden", String(!open));
+  el.menuButton.setAttribute("aria-expanded", String(open));
+}
+
+function restartGame() {
+  localStorage.removeItem("workshopJamLevel");
+  setMenu(false);
+  startLevel(0);
+  logEvent("game_restart");
+}
+
 window.WorkshopJam = {
   startLevel,
   snapshot: () => ({
@@ -320,7 +333,11 @@ window.WorkshopJam = {
   })
 };
 
-el.restartButton.addEventListener("click", () => startLevel(state.level));
+el.menuButton.addEventListener("click", () => setMenu(true));
+el.closeMenuButton.addEventListener("click", () => setMenu(false));
+el.gameMenu.addEventListener("click", event => { if (event.target === el.gameMenu) setMenu(false); });
+el.restartLevelButton.addEventListener("click", () => { setMenu(false); startLevel(state.level); logEvent("level_restart", { level: state.level + 1 }); });
+el.restartGameButton.addEventListener("click", restartGame);
 el.modalButton.addEventListener("click", () => startLevel(el.modalButton.dataset.action === "next" ? state.level + 1 : state.level));
 el.soundButton.addEventListener("click", () => { state.sound = !state.sound; el.soundButton.textContent = state.sound ? "♪" : "×"; });
 document.addEventListener("visibilitychange", () => logEvent(document.hidden ? "session_pause" : "session_resume"));

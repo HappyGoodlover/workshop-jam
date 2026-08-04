@@ -21,7 +21,7 @@
       <div class="status-card"><span>Детали</span><strong id="partsLeft">0</strong></div>
       <div class="status-card wide"><span>Серия</span><strong id="streak">0</strong></div>
       <div id="keyStatus" class="status-card key-status hidden"><span>Ключи</span><strong id="keys">0</strong></div>
-      <button id="restartButton" class="restart-button">Заново</button>
+      <button id="menuButton" class="restart-button menu-button" aria-label="Открыть меню" aria-expanded="false">Меню</button>
     </section>
 
     <section id="board" class="board" aria-label="Игровое поле">
@@ -37,6 +37,18 @@
       <div id="tray" class="tray" aria-label="Лоток деталей"></div>
     </section>
   </main>
+
+  <div id="gameMenu" class="menu-overlay hidden" aria-hidden="true">
+    <section class="menu-card" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <div class="menu-heading">
+        <div><span class="eyebrow">МАСТЕРСКАЯ</span><h2 id="menuTitle">Меню</h2></div>
+        <button id="closeMenuButton" class="icon-button" aria-label="Закрыть меню">×</button>
+      </div>
+      <button id="restartLevelButton" class="menu-action"><strong>Начать уровень заново</strong><span>Сбросить текущую разборку</span></button>
+      <button id="restartGameButton" class="menu-action danger"><strong>Начать игру заново</strong><span>Вернуться на первый уровень</span></button>
+      <div class="menu-future"><span>СКОРО ЗДЕСЬ</span><p>Достижения, коллекция и другие разделы мастерской.</p></div>
+    </section>
+  </div>
 
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">

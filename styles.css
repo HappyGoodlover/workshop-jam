@@ -51,6 +51,7 @@ h1 { margin: 2px 0 0; font-family: Georgia, serif; font-size: clamp(24px, 5vw, 3
 }
 .icon-button { width: 42px; height: 42px; font-size: 20px; }
 .restart-button { padding: 9px 13px; }
+.menu-button { min-width: 68px; }
 button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
 .status-row { gap: 8px; }
@@ -261,6 +262,26 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 .modal-card h2 { margin: 8px 0; font-family: Georgia, serif; font-size: 30px; }
 .modal-card p { line-height: 1.45; }
 .primary-button { width: 100%; margin-top: 10px; padding: 14px; background: var(--yellow); }
+
+.menu-overlay { position: fixed; inset: 0; z-index: 1050; display: grid; align-items: end; background: rgba(23,24,23,.55); backdrop-filter: blur(3px); }
+.menu-card {
+  width: min(620px, 100%); margin: 0 auto; padding: 22px 18px max(24px, env(safe-area-inset-bottom));
+  border: 3px solid var(--ink); border-bottom: 0; border-radius: 22px 22px 0 0;
+  background: var(--panel); box-shadow: 0 -8px 0 rgba(23,24,23,.2); animation: menu-in .2s ease-out;
+}
+.menu-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.menu-heading h2 { margin: 2px 0 0; font-family: Georgia, serif; font-size: 30px; }
+.menu-action {
+  width: 100%; margin-top: 10px; padding: 14px 15px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  border: 2px solid var(--ink); border-radius: 12px; background: #fffaf0; box-shadow: 3px 3px 0 var(--ink); text-align: left;
+}
+.menu-action strong { font-size: 16px; }
+.menu-action span { font-size: 12px; opacity: .65; }
+.menu-action.danger { border-left: 7px solid var(--red); }
+.menu-future { margin-top: 20px; padding: 12px 14px; border: 2px dashed rgba(23,24,23,.35); border-radius: 12px; }
+.menu-future span { font-size: 11px; font-weight: 900; letter-spacing: .12em; color: var(--green); }
+.menu-future p { margin: 5px 0 0; font-size: 13px; opacity: .7; }
+@keyframes menu-in { from { transform: translateY(100%); } }
 
 @media (max-height: 650px) {
   #game { gap: 6px; padding-top: 7px; }
