@@ -31,12 +31,19 @@ const LEVELS = [
     ["bolt", 17, 27, 31, 16, 4, [0,1]], ["gear", 52, 27, 31, 16, -4, [1,2]], ["plate", 34, 43, 32, 16, 0, [3,4,11]],
     ["spring", 4, 50, 28, 16, -5, [3]], ["bolt", 68, 50, 28, 16, 5, [4]], ["gear", 17, 68, 31, 16, 4, [5,6]],
     ["plate", 52, 68, 31, 16, -4, [5,7]], ["spring", 35, 84, 30, 13, 0, [8,9]], ["bolt", 36, 24, 28, 14, 0, [1]]
+  ],
+  [
+    ["bolt", 7, 7, 29, 16, -5, []], ["gear", 36, 6, 29, 16, 2, []], ["plate", 65, 8, 28, 16, 5, []],
+    ["spring", 18, 27, 31, 16, 4, [0,1]], ["bolt", 52, 27, 31, 16, -4, [1,2]], ["gear", 34, 44, 32, 16, 0, [3,4]],
+    ["plate", 5, 51, 28, 16, -5, [3]], ["spring", 67, 51, 28, 16, 5, [4]], ["bolt", 17, 69, 31, 16, 4, [5,6]],
+    ["gear", 52, 69, 31, 16, -4, [5,7]], ["plate", 35, 85, 30, 12, 0, [8,9]], ["spring", 36, 24, 28, 14, 0, [1]]
   ]
 ];
 
 const LEVEL_DIRECTIONS = [
   ["any","any","any","any","any","any","any","any","any"],
   ["left","right","up","left","right","up","left","right","down","right","left","down"],
+  ["left","up","right","left","right","up","left","right","left","right","down","down"],
   ["left","up","right","left","right","up","left","right","left","right","down","down"]
 ];
 
@@ -46,6 +53,11 @@ const LEVEL_SPECIALS = [
   {
     2: { kind: "key", key: "brass" },
     0: { kind: "lock", key: "brass" }
+  },
+  {
+    1: { kind: "fragile" },
+    5: { kind: "fragile" },
+    10: { kind: "fragile" }
   }
 ];
 
@@ -80,7 +92,8 @@ function startLevel(index) {
   const hints = [
     "Снимайте яркие детали. Заблокированную деталь визуально перекрывает деталь сверху.",
     "Проведите по яркой детали в направлении стрелки. Затем откроется нижняя.",
-    "Сначала снимайте яркие детали. Найдите ключ, чтобы открыть деталь с замком."
+    "Сначала снимайте яркие детали. Найдите ключ, чтобы открыть деталь с замком.",
+    "<strong>Хрупкие детали</strong> со значком ◇ извлекайте только точным свайпом по стрелке."
   ];
   document.getElementById("hint").innerHTML = hints[templateIndex];
   render();
@@ -112,6 +125,10 @@ function pick(piece, gesture = "tap") {
     return;
   }
   if (piece.direction !== "any" && gesture !== piece.direction) {
+    if (piece.special?.kind === "fragile" && gesture !== "tap") {
+      breakFragile(piece, node, gesture);
+      return;
+    }
     node.classList.remove("wrong-direction"); void node.offsetWidth; node.classList.add("wrong-direction");
     toast(`Двигайте ${DIRECTIONS[piece.direction].icon}`);
     tone(130, .08);
@@ -135,6 +152,16 @@ function pick(piece, gesture = "tap") {
     render();
     checkState();
   }, piece.direction === "any" ? 180 : 290);
+}
+
+function breakFragile(piece, node, gesture) {
+  piece.removed = true;
+  node.classList.add("shattered");
+  state.locked = true;
+  tone(90, .08); setTimeout(() => tone(55, .16), 65);
+  toast("Хрупкая деталь разбилась");
+  logEvent("fragile_break", { level: state.level + 1, gesture, expected: piece.direction });
+  setTimeout(() => finish(false, "fragile"), 420);
 }
 
 function gestureDirection(startX, startY, endX, endY) {
@@ -162,11 +189,11 @@ function checkState() {
   if (state.tray.length >= 7) return finish(false);
 }
 
-function finish(won) {
+function finish(won, reason = "tray") {
   state.locked = true;
-  el.modalKicker.textContent = won ? "ГОТОВО" : "ЛОТОК ПЕРЕПОЛНЕН";
-  el.modalTitle.textContent = won ? "Механизм разобран" : "Почти получилось";
-  el.modalText.textContent = won ? `Серия: ${state.streak}. Следующий механизм будет хитрее.` : "Собирайте три одинаковые детали до того, как закончатся ячейки.";
+  el.modalKicker.textContent = won ? "ГОТОВО" : reason === "fragile" ? "ДЕТАЛЬ РАЗБИТА" : "ЛОТОК ПЕРЕПОЛНЕН";
+  el.modalTitle.textContent = won ? "Механизм разобран" : reason === "fragile" ? "Нужна точность" : "Почти получилось";
+  el.modalText.textContent = won ? `Серия: ${state.streak}. Следующий механизм будет хитрее.` : reason === "fragile" ? "Хрупкие детали ломаются при движении не по стрелке." : "Собирайте три одинаковые детали до того, как закончатся ячейки.";
   el.modalButton.textContent = won ? "Следующий уровень" : "Попробовать снова";
   el.modalButton.dataset.action = won ? "next" : "retry";
   setTimeout(() => el.modal.classList.remove("hidden"), 250);
@@ -188,12 +215,14 @@ function render() {
     if (isLocked(piece)) classes.push("locked");
     else if (!isFree(piece)) classes.push("blocked");
     if (piece.special?.kind === "key") classes.push("key-part");
+    if (piece.special?.kind === "fragile") classes.push("fragile");
     button.className = classes.join(" ");
     button.dataset.piece = piece.id;
     button.style.cssText = `--x:${piece.x}%;--y:${piece.y}%;--w:${piece.w}%;--h:${piece.h}%;--r:${piece.r}deg;--color:${info.color};--lift:${-elevation * 3}px;--lift-x:${3 + elevation * 2}px;--lift-y:${4 + elevation * 3}px;--shadow-alpha:${.24 + elevation * .06};--depth-scale:${1 + elevation * .012};--depth-brightness:${Math.max(.58, .88 - (depth - 1) * .1)};z-index:${100 - depth}`;
     const direction = piece.direction === "any" ? "" : `<b class="direction">${DIRECTIONS[piece.direction].icon}</b>`;
     const special = piece.special?.kind === "key" ? '<b class="special-badge">⚿</b>' : "";
-    button.innerHTML = `<span>${info.icon}</span>${direction}${special}`;
+    const fragile = piece.special?.kind === "fragile" ? '<b class="fragile-badge">◇</b>' : "";
+    button.innerHTML = `<span>${info.icon}</span>${direction}${special}${fragile}`;
     button.setAttribute("aria-label", `${isFree(piece) ? "Свободная" : "Заблокированная"} ${info.name} деталь`);
     button.addEventListener("pointerdown", event => {
       state.pointer = { id: event.pointerId, piece: piece.id, x: event.clientX, y: event.clientY };
