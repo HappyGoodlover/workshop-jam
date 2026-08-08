@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { LEVELS, overlapRatio, validateLevelOverlaps } = require("../game.js");
+const { LEVELS, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds } = require("../game.js");
 
 const knownA = ["bolt", 10, 10, 20, 20, 0, []];
 const knownB = ["gear", 20, 10, 20, 20, 0, []];
@@ -12,7 +12,25 @@ assert.deepEqual(
   "validation reports each blocker pair and its overlap ratio"
 );
 
+const blockerPieces = [
+  { id: 0, blockers: [], removed: false },
+  { id: 1, blockers: [0], removed: false },
+  { id: 2, blockers: [0, 1], removed: true }
+];
+assert.deepEqual(activeBlockerIds(blockerPieces[2], blockerPieces), [0, 1], "blocker lookup ignores the target's removal state");
+blockerPieces[0].removed = true;
+assert.deepEqual(activeBlockerIds(blockerPieces[2], blockerPieces), [1], "blocker lookup returns only present, active blockers");
+
 LEVELS.forEach((level, levelIndex) => {
+  const pieces = level.map((part, id) => ({ id, blockers: part[6], removed: false }));
+  level.forEach((part, pieceId) => {
+    part[6].forEach(blockerId => {
+      assert.ok(
+        depthOf(pieces[blockerId], pieces) < depthOf(pieces[pieceId], pieces),
+        `template ${levelIndex + 1}: blocker ${blockerId} is shallower than piece ${pieceId}`
+      );
+    });
+  });
   const overlaps = validateLevelOverlaps(level);
   assert.ok(
     overlaps.length > 0,

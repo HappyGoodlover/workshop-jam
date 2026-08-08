@@ -92,7 +92,7 @@ const LEVEL_SPECIALS = [
   }
 ];
 
-const state = { level: 0, pieces: [], tray: [], streak: 0, keys: new Set(), locked: false, sound: true, pointer: null };
+const state = { level: 0, pieces: [], tray: [], streak: 0, keys: new Set(), locked: false, sound: true, pointer: null, blockerFreePieceIds: null };
 const el = typeof document !== "undefined" ? Object.fromEntries(["machine","tray","partsLeft","trayCount","levelTitle","streak","keys","keyStatus","toast","modal","modalKicker","modalTitle","modalText","modalButton","menuButton","gameMenu","closeMenuButton","restartLevelButton","restartGameButton","soundButton"].map(id => [id, document.getElementById(id)])) : {};
 
 function startLevel(index) {
@@ -119,6 +119,7 @@ function startLevel(index) {
   state.streak = 0;
   state.keys = new Set();
   state.locked = false;
+  state.blockerFreePieceIds = null;
   el.modal.classList.add("hidden");
   el.levelTitle.textContent = `Уровень ${state.level + 1}`;
   const hints = [
@@ -146,10 +147,14 @@ function isHidden(piece) {
   return state.pieces.some(candidate => !candidate.removed && candidate.special?.kind === "cover" && candidate.special.group === piece.special.group);
 }
 
-function depthOf(piece, memo = new Map()) {
+function activeBlockerIds(piece, pieces = state.pieces) {
+  return piece.blockers.filter(id => pieces[id] && !pieces[id].removed);
+}
+
+function depthOf(piece, pieces = state.pieces, memo = new Map()) {
   if (memo.has(piece.id)) return memo.get(piece.id);
-  const blockers = piece.blockers.map(id => state.pieces[id]).filter(candidate => candidate && !candidate.removed);
-  const depth = blockers.length ? 1 + Math.max(...blockers.map(candidate => depthOf(candidate, memo))) : 1;
+  const blockers = activeBlockerIds(piece, pieces).map(id => pieces[id]);
+  const depth = blockers.length ? 1 + Math.max(...blockers.map(candidate => depthOf(candidate, pieces, memo))) : 1;
   memo.set(piece.id, depth);
   return depth;
 }
@@ -159,6 +164,13 @@ function pick(piece, gesture = "tap") {
   const node = document.querySelector(`[data-piece="${piece.id}"]`);
   if (!isFree(piece)) {
     node.classList.remove("shake"); void node.offsetWidth; node.classList.add("shake");
+    if (!isLocked(piece)) {
+      activeBlockerIds(piece).forEach(id => {
+        const blocker = document.querySelector(`[data-piece="${id}"]`);
+        if (!blocker) return;
+        blocker.classList.remove("blocker-hint"); void blocker.offsetWidth; blocker.classList.add("blocker-hint");
+      });
+    }
     toast(isLocked(piece) ? "Сначала найдите ключ" : "Сначала снимите верхние детали"); tone(105, .06);
     return;
   }
@@ -250,17 +262,21 @@ function finish(won, reason = "tray") {
 function render() {
   el.machine.innerHTML = "";
   const depthMemo = new Map();
-  state.pieces.forEach(piece => depthOf(piece, depthMemo));
-  [...state.pieces].sort((a, b) => depthOf(b, depthMemo) - depthOf(a, depthMemo) || a.id - b.id).forEach(piece => {
+  const blockerFreePieceIds = new Set(state.pieces.filter(piece => !piece.removed && activeBlockerIds(piece).length === 0).map(piece => piece.id));
+  const newlyFreeIds = state.blockerFreePieceIds ? new Set([...blockerFreePieceIds].filter(id => !state.blockerFreePieceIds.has(id))) : new Set();
+  state.blockerFreePieceIds = blockerFreePieceIds;
+  state.pieces.forEach(piece => depthOf(piece, state.pieces, depthMemo));
+  [...state.pieces].sort((a, b) => depthOf(b, state.pieces, depthMemo) - depthOf(a, state.pieces, depthMemo) || a.id - b.id).forEach(piece => {
     if (piece.removed) return;
     if (isHidden(piece)) return;
     const info = TYPES[piece.type];
-    const depth = depthOf(piece, depthMemo);
+    const depth = depthOf(piece, state.pieces, depthMemo);
     const elevation = Math.max(0, 3 - depth);
     const button = document.createElement("button");
     const classes = ["part"];
     if (isLocked(piece)) classes.push("locked");
     else if (!isFree(piece)) classes.push("blocked");
+    else if (newlyFreeIds.has(piece.id)) classes.push("newly-free");
     if (piece.special?.kind === "key") classes.push("key-part");
     if (piece.special?.kind === "fragile") classes.push("fragile");
     if (piece.special?.kind === "cover") classes.push("cover-part");
@@ -339,7 +355,7 @@ function restartGame() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { LEVELS, overlapRatio, validateLevelOverlaps };
+  module.exports = { LEVELS, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds };
 }
 
 if (typeof document !== "undefined") {
