@@ -168,7 +168,7 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 .part.blocked .cover-badge { display: none; }
 .part.revealed-part { animation: layer-reveal .34s ease-out both, available-pulse 1.35s .34s ease-in-out infinite alternate; }
 .part.newly-free { animation: newly-free .42s ease-out, available-pulse 1.35s .42s ease-in-out infinite alternate; }
-.part.blocker-hint { animation: blocker-hint .42s ease-out; }
+.part.blocker-hint { animation: blocker-hint .42s ease-out, available-pulse 1.35s ease-in-out infinite alternate; }
 .special-badge {
   position: absolute; left: 7px; bottom: 5px; z-index: 4;
   padding: 2px 5px; border: 2px solid var(--ink); border-radius: 6px;

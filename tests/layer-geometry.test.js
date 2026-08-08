@@ -1,7 +1,16 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { LEVELS, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds } = require("../game.js");
+
+const styles = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
+assert.match(
+  styles,
+  /\.part\.blocker-hint\s*{[^}]*animation:\s*blocker-hint\s+\.42s\s+ease-out,\s*available-pulse\s+1\.35s\s+ease-in-out\s+infinite\s+alternate;/,
+  "blocker hints preserve the free part's available pulse"
+);
 
 const knownA = ["bolt", 10, 10, 20, 20, 0, []];
 const knownB = ["gear", 20, 10, 20, 20, 0, []];
