@@ -16,35 +16,50 @@ const DIRECTIONS = {
 
 const LEVELS = [
   [
-    ["bolt", 38, 8, 30, 17, -5, []], ["gear", 9, 18, 31, 18, 6, []], ["plate", 57, 26, 30, 18, -4, []],
-    ["bolt", 20, 39, 34, 18, 3, [0,1]], ["gear", 50, 49, 34, 18, -5, [2]], ["plate", 29, 67, 39, 18, 4, [3,4]],
-    ["bolt", 5, 76, 27, 17, -3, [5]], ["gear", 68, 73, 27, 17, 4, [5]], ["plate", 35, 86, 30, 11, 0, [6,7]]
+    ["bolt", 20, 8, 30, 17, -5, []], ["gear", 42, 8, 31, 18, 6, []], ["plate", 58, 20, 30, 18, -4, []],
+    ["bolt", 31, 19, 34, 18, 3, [0,1]], ["gear", 53, 31, 34, 18, -5, [2]], ["plate", 42, 30, 39, 18, 4, [3,4]],
+    ["bolt", 35, 41, 27, 17, -3, [5]], ["gear", 58, 41, 27, 17, 4, [5]], ["plate", 47, 52, 30, 11, 0, [6,7]]
   ],
   [
-    ["spring", 8, 8, 30, 16, 4, []], ["bolt", 59, 7, 30, 17, -4, []], ["plate", 32, 23, 35, 17, 2, [0,1]],
-    ["gear", 4, 40, 30, 17, -5, [2]], ["spring", 63, 39, 30, 17, 5, [2]], ["bolt", 27, 54, 40, 18, -2, [3,4]],
-    ["plate", 8, 72, 31, 17, 5, [5,10]], ["gear", 56, 72, 34, 17, -4, [5,9]], ["spring", 35, 86, 30, 11, 0, [6,7]],
-    ["bolt", 67, 56, 25, 14, 6, [4]], ["plate", 3, 58, 25, 14, -6, [3]], ["gear", 36, 36, 27, 14, 0, [2]]
+    ["spring", 20, 8, 30, 16, 4, []], ["bolt", 50, 8, 30, 17, -4, []], ["plate", 35, 18, 35, 17, 2, [0,1]],
+    ["gear", 27, 29, 30, 17, -5, [2]], ["spring", 49, 29, 30, 17, 5, [2]], ["bolt", 36, 40, 40, 18, -2, [3,4]],
+    ["plate", 27, 49, 31, 17, 5, [5,10]], ["gear", 52, 51, 34, 17, -4, [5,9]], ["spring", 41, 62, 30, 11, 0, [6,7]],
+    ["bolt", 63, 40, 25, 14, 6, [4]], ["plate", 15, 40, 25, 14, -6, [3]], ["gear", 39, 22, 27, 14, 0, [2]]
   ],
   [
-    ["gear", 7, 7, 28, 15, -5, []], ["plate", 36, 5, 28, 15, 3, []], ["spring", 66, 8, 27, 15, 5, []],
-    ["bolt", 17, 27, 31, 16, 4, [0,1]], ["gear", 52, 27, 31, 16, -4, [1,2]], ["plate", 34, 43, 32, 16, 0, [3,4,11]],
-    ["spring", 4, 50, 28, 16, -5, [3]], ["bolt", 68, 50, 28, 16, 5, [4]], ["gear", 17, 68, 31, 16, 4, [5,6]],
-    ["plate", 52, 68, 31, 16, -4, [5,7]], ["spring", 35, 84, 30, 13, 0, [8,9]], ["bolt", 36, 24, 28, 14, 0, [1]]
+    ["gear", 10, 7, 28, 15, -5, []], ["plate", 36, 7, 28, 15, 3, []], ["spring", 62, 7, 27, 15, 5, []],
+    ["bolt", 23, 17, 31, 16, 4, [0,1]], ["gear", 49, 17, 31, 16, -4, [1,2]], ["plate", 36, 28, 32, 16, 0, [3,4,11]],
+    ["spring", 18, 29, 28, 16, -5, [3]], ["bolt", 57, 29, 28, 16, 5, [4]], ["gear", 27, 40, 31, 16, 4, [5,6]],
+    ["plate", 46, 40, 31, 16, -4, [5,7]], ["spring", 36, 51, 30, 13, 0, [8,9]], ["bolt", 36, 17, 28, 14, 0, [1]]
   ],
   [
-    ["bolt", 7, 7, 29, 16, -5, []], ["gear", 36, 6, 29, 16, 2, []], ["plate", 65, 8, 28, 16, 5, []],
-    ["spring", 18, 27, 31, 16, 4, [0,1]], ["bolt", 52, 27, 31, 16, -4, [1,2]], ["gear", 34, 44, 32, 16, 0, [3,4]],
-    ["plate", 5, 51, 28, 16, -5, [3]], ["spring", 67, 51, 28, 16, 5, [4]], ["bolt", 17, 69, 31, 16, 4, [5,6]],
-    ["gear", 52, 69, 31, 16, -4, [5,7]], ["plate", 35, 85, 30, 12, 0, [8,9]], ["spring", 36, 24, 28, 14, 0, [1]]
+    ["bolt", 10, 7, 29, 16, -5, []], ["gear", 36, 7, 29, 16, 2, []], ["plate", 62, 7, 28, 16, 5, []],
+    ["spring", 23, 18, 31, 16, 4, [0,1]], ["bolt", 49, 18, 31, 16, -4, [1,2]], ["gear", 36, 29, 32, 16, 0, [3,4]],
+    ["plate", 18, 29, 28, 16, -5, [3]], ["spring", 57, 29, 28, 16, 5, [4]], ["bolt", 27, 40, 31, 16, 4, [5,6]],
+    ["gear", 46, 40, 31, 16, -4, [5,7]], ["plate", 36, 51, 30, 12, 0, [8,9]], ["spring", 36, 17, 28, 14, 0, [1]]
   ],
   [
-    ["plate", 7, 7, 29, 16, -5, []], ["bolt", 36, 6, 29, 16, 2, []], ["gear", 65, 8, 28, 16, 5, []],
-    ["spring", 18, 27, 31, 16, 4, [0,1]], ["plate", 52, 27, 31, 16, -4, [1,2]], ["bolt", 34, 44, 32, 16, 0, [3,4]],
-    ["gear", 5, 51, 28, 16, -5, [3]], ["spring", 67, 51, 28, 16, 5, [4]], ["plate", 17, 69, 31, 16, 4, [5,6]],
-    ["bolt", 52, 69, 31, 16, -4, [5,7]], ["gear", 35, 85, 30, 12, 0, [8,9]], ["spring", 36, 24, 28, 14, 0, [1]]
+    ["plate", 10, 7, 29, 16, -5, []], ["bolt", 36, 7, 29, 16, 2, []], ["gear", 62, 7, 28, 16, 5, []],
+    ["spring", 23, 18, 31, 16, 4, [0,1]], ["plate", 49, 18, 31, 16, -4, [1,2]], ["bolt", 36, 29, 32, 16, 0, [3,4]],
+    ["gear", 18, 29, 28, 16, -5, [3]], ["spring", 57, 29, 28, 16, 5, [4]], ["plate", 27, 40, 31, 16, 4, [5,6]],
+    ["bolt", 46, 40, 31, 16, -4, [5,7]], ["gear", 36, 51, 30, 12, 0, [8,9]], ["spring", 36, 17, 28, 14, 0, [1]]
   ]
 ];
+
+function overlapRatio(partA, partB) {
+  const overlapWidth = Math.max(0, Math.min(partA[1] + partA[3], partB[1] + partB[3]) - Math.max(partA[1], partB[1]));
+  const overlapHeight = Math.max(0, Math.min(partA[2] + partA[4], partB[2] + partB[4]) - Math.max(partA[2], partB[2]));
+  const smallerArea = Math.min(partA[3] * partA[4], partB[3] * partB[4]);
+  return smallerArea > 0 ? overlapWidth * overlapHeight / smallerArea : 0;
+}
+
+function validateLevelOverlaps(level) {
+  return level.flatMap((piece, pieceId) => piece[6].map(blockerId => ({
+    pieceId,
+    blockerId,
+    ratio: overlapRatio(piece, level[blockerId])
+  })));
+}
 
 const LEVEL_DIRECTIONS = [
   ["any","any","any","any","any","any","any","any","any"],
@@ -78,12 +93,13 @@ const LEVEL_SPECIALS = [
 ];
 
 const state = { level: 0, pieces: [], tray: [], streak: 0, keys: new Set(), locked: false, sound: true, pointer: null };
-const el = Object.fromEntries(["machine","tray","partsLeft","trayCount","levelTitle","streak","keys","keyStatus","toast","modal","modalKicker","modalTitle","modalText","modalButton","menuButton","gameMenu","closeMenuButton","restartLevelButton","restartGameButton","soundButton"].map(id => [id, document.getElementById(id)]));
+const el = typeof document !== "undefined" ? Object.fromEntries(["machine","tray","partsLeft","trayCount","levelTitle","streak","keys","keyStatus","toast","modal","modalKicker","modalTitle","modalText","modalButton","menuButton","gameMenu","closeMenuButton","restartLevelButton","restartGameButton","soundButton"].map(id => [id, document.getElementById(id)])) : {};
 
 function startLevel(index) {
   state.level = Math.max(0, index);
   const templateIndex = state.level % LEVELS.length;
   const cycle = Math.floor(state.level / LEVELS.length);
+  const levelOffset = ((cycle * 5) % 7) - 3;
   localStorage.setItem("workshopJamLevel", state.level);
   state.pieces = LEVELS[templateIndex].map((p, id) => {
     const typeNames = Object.keys(TYPES);
@@ -93,7 +109,7 @@ function startLevel(index) {
     return {
       id,
       type: cycle ? typeNames[(typeIndex + cycle) % typeNames.length] : p[0],
-      x: Math.max(2, Math.min(70, p[1] + ((id * 7 + cycle * 5) % 7) - 3)),
+      x: Math.max(2, Math.min(70, p[1] + levelOffset)),
       y:p[2], w:p[3], h:p[4], r:p[5] + (cycle % 2 ? (id % 3) - 1 : 0), blockers:p[6],
       direction:cycle && baseDirection === "any" ? directions[(id + cycle) % directions.length] : baseDirection,
       special:LEVEL_SPECIALS[templateIndex][id] || null, removed:false
@@ -322,23 +338,29 @@ function restartGame() {
   logEvent("game_restart");
 }
 
-window.WorkshopJam = {
-  startLevel,
-  snapshot: () => ({
-    level: state.level + 1,
-    partsLeft: state.pieces.filter(piece => !piece.removed).length,
-    tray: state.tray.map(item => item.type),
-    keys: [...state.keys],
-    freePieces: state.pieces.filter(piece => !piece.removed && isFree(piece)).map(piece => piece.id)
-  })
-};
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { LEVELS, overlapRatio, validateLevelOverlaps };
+}
 
-el.menuButton.addEventListener("click", () => setMenu(true));
-el.closeMenuButton.addEventListener("click", () => setMenu(false));
-el.gameMenu.addEventListener("click", event => { if (event.target === el.gameMenu) setMenu(false); });
-el.restartLevelButton.addEventListener("click", () => { setMenu(false); startLevel(state.level); logEvent("level_restart", { level: state.level + 1 }); });
-el.restartGameButton.addEventListener("click", restartGame);
-el.modalButton.addEventListener("click", () => startLevel(el.modalButton.dataset.action === "next" ? state.level + 1 : state.level));
-el.soundButton.addEventListener("click", () => { state.sound = !state.sound; el.soundButton.textContent = state.sound ? "♪" : "×"; });
-document.addEventListener("visibilitychange", () => logEvent(document.hidden ? "session_pause" : "session_resume"));
-startLevel(Number(localStorage.getItem("workshopJamLevel") || 0));
+if (typeof document !== "undefined") {
+  window.WorkshopJam = {
+    startLevel,
+    snapshot: () => ({
+      level: state.level + 1,
+      partsLeft: state.pieces.filter(piece => !piece.removed).length,
+      tray: state.tray.map(item => item.type),
+      keys: [...state.keys],
+      freePieces: state.pieces.filter(piece => !piece.removed && isFree(piece)).map(piece => piece.id)
+    })
+  };
+
+  el.menuButton.addEventListener("click", () => setMenu(true));
+  el.closeMenuButton.addEventListener("click", () => setMenu(false));
+  el.gameMenu.addEventListener("click", event => { if (event.target === el.gameMenu) setMenu(false); });
+  el.restartLevelButton.addEventListener("click", () => { setMenu(false); startLevel(state.level); logEvent("level_restart", { level: state.level + 1 }); });
+  el.restartGameButton.addEventListener("click", restartGame);
+  el.modalButton.addEventListener("click", () => startLevel(el.modalButton.dataset.action === "next" ? state.level + 1 : state.level));
+  el.soundButton.addEventListener("click", () => { state.sound = !state.sound; el.soundButton.textContent = state.sound ? "♪" : "×"; });
+  document.addEventListener("visibilitychange", () => logEvent(document.hidden ? "session_pause" : "session_resume"));
+  startLevel(Number(localStorage.getItem("workshopJamLevel") || 0));
+}
