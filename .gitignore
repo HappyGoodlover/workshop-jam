@@ -6,3 +6,5 @@ dist/
 *.png
 /*.xml
 platform-tools.zip
+.superpowers/
+.worktrees/

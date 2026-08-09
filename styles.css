@@ -100,7 +100,7 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
   cursor: pointer;
   touch-action: none;
 }
-.part:not(.blocked) {
+.part:not(.blocked):not(.locked) {
   outline: 4px solid rgba(255,255,255,.92);
   outline-offset: 2px;
   box-shadow: var(--lift-x) var(--lift-y) 0 rgba(23,24,23,var(--shadow-alpha)), inset 0 0 0 4px rgba(255,255,255,.3), 0 0 0 7px rgba(230,172,66,.76);
@@ -112,28 +112,9 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 .part::before { left: 7px; top: 7px; }
 .part::after { right: 7px; bottom: 7px; }
 .part.blocked {
-  filter: grayscale(.72) brightness(var(--depth-brightness)) contrast(.86);
+  filter: brightness(var(--depth-brightness)) saturate(.78);
   cursor: not-allowed;
-  box-shadow: 3px 4px 0 rgba(23,24,23,.45), inset 0 0 0 100px rgba(23,24,23,.18);
-}
-.part.blocked::before {
-  content: "×";
-  left: 50%; top: 50%; z-index: 2;
-  width: 29px; height: 29px;
-  transform: translate(-50%, -50%);
-  display: grid; place-items: center;
-  border: 3px solid #f4eee1;
-  border-radius: 7px;
-  color: #f4eee1;
-  background: rgba(23,24,23,.88);
-  font-size: 22px; font-weight: 900; line-height: 1;
-  box-shadow: 0 2px 0 rgba(0,0,0,.3);
-}
-.part.blocked::after {
-  right: 0; bottom: 0;
-  width: 100%; height: 100%;
-  border: 0; border-radius: 8px;
-  background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(23,24,23,.18) 9px 12px);
+  box-shadow: var(--lift-x) var(--lift-y) 0 rgba(23,24,23,var(--shadow-alpha)), inset 0 0 0 100px rgba(23,24,23,.14);
 }
 .part.locked {
   filter: sepia(.45) brightness(.72);
@@ -186,6 +167,8 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 }
 .part.blocked .cover-badge { display: none; }
 .part.revealed-part { animation: layer-reveal .34s ease-out both, available-pulse 1.35s .34s ease-in-out infinite alternate; }
+.part.newly-free { animation: newly-free .42s ease-out, available-pulse 1.35s .42s ease-in-out infinite alternate; }
+.part.blocker-hint { animation: blocker-hint .42s ease-out, available-pulse 1.35s ease-in-out infinite alternate; }
 .special-badge {
   position: absolute; left: 7px; bottom: 5px; z-index: 4;
   padding: 2px 5px; border: 2px solid var(--ink); border-radius: 6px;
@@ -213,6 +196,12 @@ button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink)
 .part.picked { transform: translateY(var(--lift)) scale(.2) rotate(20deg); opacity: 0; }
 .part.shake { animation: shake .25s linear; }
 @keyframes shake { 25%{transform:translate(-5px,var(--lift)) rotate(var(--r)) scale(var(--depth-scale))} 75%{transform:translate(5px,var(--lift)) rotate(var(--r)) scale(var(--depth-scale))} }
+@keyframes blocker-hint {
+  45% { transform: translateY(calc(var(--lift) - 7px)) rotate(var(--r)) scale(calc(var(--depth-scale) + .05)); filter: brightness(1.28); }
+}
+@keyframes newly-free {
+  45% { outline-color: #fff4a8; box-shadow: var(--lift-x) var(--lift-y) 0 rgba(23,24,23,var(--shadow-alpha)), inset 0 0 0 4px rgba(255,255,255,.4), 0 0 0 12px rgba(230,172,66,.86); filter: brightness(1.3); }
+}
 @keyframes available-pulse {
   from { outline-color: rgba(255,255,255,.75); filter: brightness(var(--depth-brightness)); }
   to { outline-color: #fff; filter: brightness(calc(var(--depth-brightness) + .12)); }
