@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { LEVELS, TYPE_ORDER, unlockedTypeNames, mapTypesForLevel } = require("../game.js");
+const { LEVELS, TYPE_ORDER, unlockedTypeNames, mapTypesForLevel, newlyUnlockedType } = require("../game.js");
 
 const progression = new Map([
   [0, ["bolt", "gear", "plate", "spring"]],
@@ -19,6 +19,16 @@ const progression = new Map([
 assert.deepEqual(TYPE_ORDER, ["bolt", "gear", "plate", "spring", "purple", "pink", "cyan", "lime"]);
 progression.forEach((expected, levelIndex) => {
   assert.deepEqual(unlockedTypeNames(levelIndex), expected, `level index ${levelIndex} has the expected unlocked prefix`);
+});
+
+[
+  [0, null],
+  [4, null], [5, "purple"], [6, null],
+  [9, null], [10, "pink"], [11, null],
+  [14, null], [15, "cyan"], [16, null],
+  [19, null], [20, "lime"], [21, null]
+].forEach(([levelIndex, expected]) => {
+  assert.equal(newlyUnlockedType(levelIndex), expected, `level index ${levelIndex} announces only a newly unlocked type`);
 });
 
 [

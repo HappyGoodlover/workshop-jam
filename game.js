@@ -17,6 +17,11 @@ function unlockedTypeNames(levelIndex) {
   return TYPE_ORDER.slice(0, Math.min(8, 4 + Math.floor(levelIndex / 5)));
 }
 
+function newlyUnlockedType(levelIndex) {
+  if (levelIndex < 5 || levelIndex > 20 || levelIndex % 5 !== 0) return null;
+  return unlockedTypeNames(levelIndex).at(-1);
+}
+
 function mapTypesForLevel(template, levelIndex) {
   const unlockedTypes = unlockedTypeNames(levelIndex);
   return template.map((_, position) => unlockedTypes[(Math.floor(position / 3) + levelIndex) % unlockedTypes.length]);
@@ -143,7 +148,9 @@ function startLevel(index) {
     "<strong>Хрупкие детали</strong> со значком ◇ извлекайте только точным свайпом по стрелке.",
     "Снимите три панели со значком <strong>◎</strong>, чтобы открыть скрытое ядро."
   ];
-  document.getElementById("hint").innerHTML = hints[templateIndex];
+  const unlockedType = newlyUnlockedType(state.level);
+  const unlockHint = unlockedType ? ` Новая деталь: ${TYPES[unlockedType].icon} ${TYPES[unlockedType].name}.` : "";
+  document.getElementById("hint").innerHTML = hints[templateIndex] + unlockHint;
   render();
   logEvent("level_start", { level: state.level + 1 });
 }
@@ -369,7 +376,7 @@ function restartGame() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { LEVELS, TYPE_ORDER, unlockedTypeNames, mapTypesForLevel, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds };
+  module.exports = { LEVELS, TYPE_ORDER, unlockedTypeNames, newlyUnlockedType, mapTypesForLevel, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds };
 }
 
 if (typeof document !== "undefined") {
