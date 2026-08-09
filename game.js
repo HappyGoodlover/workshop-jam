@@ -4,8 +4,23 @@ const TYPES = {
   bolt: { icon: "✦", color: "#dd573f", name: "красная" },
   gear: { icon: "⚙", color: "#e6ac42", name: "жёлтая" },
   plate: { icon: "◆", color: "#3f7596", name: "синяя" },
-  spring: { icon: "≋", color: "#5a876b", name: "зелёная" }
+  spring: { icon: "≋", color: "#5a876b", name: "зелёная" },
+  purple: { icon: "✿", color: "#8759a6", name: "фиолетовая" },
+  pink: { icon: "♥", color: "#d96891", name: "розовая" },
+  cyan: { icon: "⬡", color: "#39a9b8", name: "голубая" },
+  lime: { icon: "✚", color: "#8dab3f", name: "лаймовая" }
 };
+
+const TYPE_ORDER = Object.keys(TYPES);
+
+function unlockedTypeNames(levelIndex) {
+  return TYPE_ORDER.slice(0, Math.min(8, 4 + Math.floor(levelIndex / 5)));
+}
+
+function mapTypesForLevel(template, levelIndex) {
+  const unlockedTypes = unlockedTypeNames(levelIndex);
+  return template.map((_, position) => unlockedTypes[(Math.floor(position / 3) + levelIndex) % unlockedTypes.length]);
+}
 
 const DIRECTIONS = {
   up: { icon: "↑", dx: 0, dy: -1 },
@@ -101,14 +116,13 @@ function startLevel(index) {
   const cycle = Math.floor(state.level / LEVELS.length);
   const levelOffset = ((cycle * 5) % 7) - 3;
   localStorage.setItem("workshopJamLevel", state.level);
+  const typeAssignment = mapTypesForLevel(LEVELS[templateIndex], state.level);
   state.pieces = LEVELS[templateIndex].map((p, id) => {
-    const typeNames = Object.keys(TYPES);
-    const typeIndex = typeNames.indexOf(p[0]);
     const baseDirection = LEVEL_DIRECTIONS[templateIndex][id] || "any";
     const directions = ["up", "right", "down", "left"];
     return {
       id,
-      type: cycle ? typeNames[(typeIndex + cycle) % typeNames.length] : p[0],
+      type: typeAssignment[id],
       x: Math.max(2, Math.min(70, p[1] + levelOffset)),
       y:p[2], w:p[3], h:p[4], r:p[5] + (cycle % 2 ? (id % 3) - 1 : 0), blockers:p[6],
       direction:cycle && baseDirection === "any" ? directions[(id + cycle) % directions.length] : baseDirection,
@@ -355,7 +369,7 @@ function restartGame() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { LEVELS, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds };
+  module.exports = { LEVELS, TYPE_ORDER, unlockedTypeNames, mapTypesForLevel, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds };
 }
 
 if (typeof document !== "undefined") {
