@@ -4,8 +4,50 @@ const TYPES = {
   bolt: { icon: "✦", color: "#dd573f", name: "красная" },
   gear: { icon: "⚙", color: "#e6ac42", name: "жёлтая" },
   plate: { icon: "◆", color: "#3f7596", name: "синяя" },
-  spring: { icon: "≋", color: "#5a876b", name: "зелёная" }
+  spring: { icon: "≋", color: "#5a876b", name: "зелёная" },
+  purple: { icon: "✱", color: "#8b5fa3", name: "фиолетовая" },
+  pink: { icon: "❤", color: "#d9708f", name: "розовая" },
+  cyan: { icon: "◈", color: "#3fb0b8", name: "голубая" },
+  lime: { icon: "▲", color: "#a4c348", name: "лаймовая" }
 };
+
+const TYPE_ORDER = Object.keys(TYPES);
+
+function mechanicForLevel(levelIndex) {
+  if (levelIndex < 1) return "tap";
+  if (levelIndex < 5) return "swipe";
+  if (levelIndex < 10) return "lock";
+  if (levelIndex < 15) return "fragile";
+  if (levelIndex < 20) return "hidden";
+  return "all";
+}
+
+function paletteBand(levelIndex) {
+  return Math.min(5, Math.floor((levelIndex + 1) / 5) + 1);
+}
+
+function paletteSize(band) {
+  return band + 3;
+}
+
+function hardenedLevelIndex(levelIndex) {
+  return ((levelIndex % LEVELS.length) + LEVELS.length) % LEVELS.length;
+}
+
+function unlockedTypeNames(levelIndex) {
+  return TYPE_ORDER.slice(0, Math.min(TYPE_ORDER.length, 4 + Math.floor(levelIndex / 5)));
+}
+
+function newlyUnlockedType(levelIndex) {
+  const unlockAt = { 5: "purple", 10: "pink", 15: "cyan", 20: "lime" };
+  return unlockAt[levelIndex] || null;
+}
+
+function mapTypesForLevel(template, levelIndex) {
+  const unlocked = unlockedTypeNames(levelIndex);
+  const base = ((levelIndex * 7) + template.length) % unlocked.length;
+  return template.map((part, index) => unlocked[(base + Math.floor(index / 3)) % unlocked.length]);
+}
 
 const DIRECTIONS = {
   up: { icon: "↑", dx: 0, dy: -1 },
@@ -43,6 +85,54 @@ const LEVELS = [
     ["spring", 23, 18, 31, 16, 4, [0,1]], ["plate", 49, 18, 31, 16, -4, [1,2]], ["bolt", 36, 29, 32, 16, 0, [3,4]],
     ["gear", 18, 29, 28, 16, -5, [3]], ["spring", 57, 29, 28, 16, 5, [4]], ["plate", 27, 40, 31, 16, 4, [5,6]],
     ["bolt", 46, 40, 31, 16, -4, [5,7]], ["gear", 36, 51, 30, 12, 0, [8,9]], ["spring", 36, 17, 28, 14, 0, [1]]
+  ],
+  [
+    ["plate", 20, 8, 30, 16, 4, []], ["spring", 50, 8, 30, 17, -4, []], ["bolt", 35, 18, 35, 17, 2, [0,1]],
+    ["gear", 27, 29, 30, 17, -5, [2]], ["plate", 49, 29, 30, 17, 5, [2]], ["spring", 36, 40, 40, 18, -2, [3,4]],
+    ["gear", 27, 49, 31, 17, 5, [5,10]], ["plate", 52, 51, 34, 17, -4, [5,9]], ["spring", 41, 62, 30, 11, 0, [6,7]],
+    ["bolt", 63, 40, 25, 14, 6, [4]], ["gear", 15, 40, 25, 14, -6, [3]], ["plate", 39, 22, 27, 14, 0, [2]]
+  ],
+  [
+    ["bolt", 10, 7, 28, 15, -5, []], ["spring", 36, 7, 28, 15, 3, []], ["gear", 62, 7, 27, 15, 5, []],
+    ["plate", 23, 17, 31, 16, 4, [0,1]], ["bolt", 49, 17, 31, 16, -4, [1,2]], ["plate", 36, 28, 32, 16, 0, [3,4,11]],
+    ["gear", 18, 29, 28, 16, -5, [3]], ["spring", 57, 29, 28, 16, 5, [4]], ["bolt", 27, 40, 31, 16, 4, [5,6]],
+    ["gear", 46, 40, 31, 16, -4, [5,7]], ["plate", 36, 51, 30, 13, 0, [8,9]], ["spring", 36, 17, 28, 14, 0, [1]]
+  ],
+  [
+    ["plate", 10, 7, 29, 16, -5, []], ["spring", 36, 7, 29, 16, 2, []], ["bolt", 62, 7, 28, 16, 5, []],
+    ["gear", 23, 18, 31, 16, 4, [0,1]], ["plate", 49, 18, 31, 16, -4, [1,2]], ["spring", 36, 29, 32, 16, 0, [3,4]],
+    ["bolt", 18, 29, 28, 16, -5, [3]], ["gear", 57, 29, 28, 16, 5, [4]], ["plate", 27, 40, 31, 16, 4, [5,6]],
+    ["spring", 46, 40, 31, 16, -4, [5,7]], ["bolt", 36, 51, 30, 12, 0, [8,9]], ["gear", 36, 17, 28, 14, 0, [1]]
+  ],
+  [
+    ["gear", 10, 7, 29, 16, -5, []], ["plate", 36, 7, 29, 16, 2, []], ["spring", 62, 7, 28, 16, 5, []],
+    ["bolt", 23, 18, 31, 16, 4, [0,1]], ["gear", 49, 18, 31, 16, -4, [1,2]], ["plate", 36, 29, 32, 16, 0, [3,4]],
+    ["spring", 18, 29, 28, 16, -5, [3]], ["bolt", 57, 29, 28, 16, 5, [4]], ["gear", 27, 40, 31, 16, 4, [5,6]],
+    ["plate", 46, 40, 31, 16, -4, [5,7]], ["spring", 36, 51, 30, 12, 0, [8,9]], ["bolt", 36, 17, 28, 14, 0, [1]]
+  ],
+  [
+    ["gear", 20, 8, 30, 16, 4, []], ["bolt", 50, 8, 30, 17, -4, []], ["spring", 35, 18, 35, 17, 2, [0,1]],
+    ["plate", 27, 29, 30, 17, -5, [2]], ["bolt", 49, 29, 30, 17, 5, [2]], ["gear", 36, 40, 40, 18, -2, [3,4]],
+    ["spring", 27, 49, 31, 17, 5, [5,10]], ["plate", 52, 51, 34, 17, -4, [5,9]], ["bolt", 41, 62, 30, 11, 0, [6,7]],
+    ["gear", 63, 40, 25, 14, 6, [4]], ["spring", 15, 40, 25, 14, -6, [3]], ["plate", 39, 22, 27, 14, 0, [2]]
+  ],
+  [
+    ["spring", 10, 7, 28, 15, -5, []], ["bolt", 36, 7, 28, 15, 3, []], ["plate", 62, 7, 27, 15, 5, []],
+    ["gear", 23, 17, 31, 16, 4, [0,1]], ["spring", 49, 17, 31, 16, -4, [1,2]], ["plate", 36, 28, 32, 16, 0, [3,4,11]],
+    ["bolt", 18, 29, 28, 16, -5, [3]], ["spring", 57, 29, 28, 16, 5, [4]], ["gear", 27, 40, 31, 16, 4, [5,6]],
+    ["plate", 46, 40, 31, 16, -4, [5,7]], ["bolt", 36, 51, 30, 13, 0, [8,9]], ["spring", 36, 17, 28, 14, 0, [1]]
+  ],
+  [
+    ["gear", 10, 7, 29, 16, -5, []], ["plate", 36, 7, 29, 16, 2, []], ["spring", 62, 7, 28, 16, 5, []],
+    ["bolt", 23, 18, 31, 16, 4, [0,1]], ["gear", 49, 18, 31, 16, -4, [1,2]], ["plate", 36, 29, 32, 16, 0, [3,4]],
+    ["spring", 18, 29, 28, 16, -5, [3]], ["bolt", 57, 29, 28, 16, 5, [4]], ["gear", 27, 40, 31, 16, 4, [5,6]],
+    ["plate", 46, 40, 31, 16, -4, [5,7]], ["spring", 36, 51, 30, 12, 0, [8,9]], ["bolt", 36, 17, 28, 14, 0, [1]]
+  ],
+  [
+    ["plate", 10, 7, 29, 16, -5, []], ["gear", 36, 7, 29, 16, 2, []], ["spring", 62, 7, 28, 16, 5, []],
+    ["bolt", 23, 18, 31, 16, 4, [0,1]], ["plate", 49, 18, 31, 16, -4, [1,2]], ["gear", 36, 29, 32, 16, 0, [3,4]],
+    ["spring", 18, 29, 28, 16, -5, [3]], ["bolt", 57, 29, 28, 16, 5, [4]], ["plate", 27, 40, 31, 16, 4, [5,6]],
+    ["gear", 46, 40, 31, 16, -4, [5,7]], ["spring", 36, 51, 30, 12, 0, [8,9]], ["bolt", 36, 17, 28, 14, 0, [1]]
   ]
 ];
 
@@ -66,7 +156,14 @@ const LEVEL_DIRECTIONS = [
   ["left","right","up","left","right","up","left","right","down","right","left","down"],
   ["left","up","right","left","right","up","left","right","left","right","down","down"],
   ["left","up","right","left","right","up","left","right","left","right","down","down"],
-  ["left","up","right","left","right","up","left","right","left","right","down","down"]
+  ["down","left","up","right","left","down","left","right","down","up","left","right"],
+  ["left","right","up","down","right","left","up","down","right","left","down","up"],
+  ["up","right","left","down","right","up","left","down","right","left","down","up"],
+  ["right","left","up","down","up","right","down","left","right","up","left","down"],
+  ["left","up","right","down","left","right","up","left","right","down","up","down"],
+  ["left","right","up","left","right","down","left","right","up","left","right","down"],
+  ["up","left","right","down","up","left","right","down","left","up","right","down"],
+  ["right","up","left","down","right","left","up","down","right","up","left","down"]
 ];
 
 const LEVEL_SPECIALS = [
@@ -89,6 +186,41 @@ const LEVEL_SPECIALS = [
     8: { kind: "hidden", group: "core" },
     9: { kind: "hidden", group: "core" },
     10: { kind: "hidden", group: "core" }
+  },
+  {
+    4: { kind: "key", key: "brass" },
+    8: { kind: "lock", key: "brass" }
+  },
+  {
+    3: { kind: "key", key: "iron" },
+    10: { kind: "lock", key: "iron" }
+  },
+  {
+    6: { kind: "key", key: "brass" },
+    9: { kind: "lock", key: "brass" }
+  },
+  {
+    5: { kind: "key", key: "iron" },
+    8: { kind: "lock", key: "iron" }
+  },
+  {
+    5: { kind: "key", key: "silver" },
+    7: { kind: "lock", key: "silver" }
+  },
+  {
+    2: { kind: "fragile" },
+    6: { kind: "fragile" },
+    9: { kind: "fragile" }
+  },
+  {
+    3: { kind: "fragile" },
+    7: { kind: "fragile" },
+    10: { kind: "fragile" }
+  },
+  {
+    1: { kind: "fragile" },
+    5: { kind: "fragile" },
+    8: { kind: "fragile" }
   }
 ];
 
@@ -97,21 +229,19 @@ const el = typeof document !== "undefined" ? Object.fromEntries(["machine","tray
 
 function startLevel(index) {
   state.level = Math.max(0, index);
-  const templateIndex = state.level % LEVELS.length;
+  const templateIndex = hardenedLevelIndex(state.level);
   const cycle = Math.floor(state.level / LEVELS.length);
   const levelOffset = ((cycle * 5) % 7) - 3;
   localStorage.setItem("workshopJamLevel", state.level);
+  const mappedTypes = mapTypesForLevel(LEVELS[templateIndex], state.level);
   state.pieces = LEVELS[templateIndex].map((p, id) => {
-    const typeNames = Object.keys(TYPES);
-    const typeIndex = typeNames.indexOf(p[0]);
     const baseDirection = LEVEL_DIRECTIONS[templateIndex][id] || "any";
-    const directions = ["up", "right", "down", "left"];
     return {
       id,
-      type: cycle ? typeNames[(typeIndex + cycle) % typeNames.length] : p[0],
+      type: mappedTypes[id],
       x: Math.max(2, Math.min(70, p[1] + levelOffset)),
       y:p[2], w:p[3], h:p[4], r:p[5] + (cycle % 2 ? (id % 3) - 1 : 0), blockers:p[6],
-      direction:cycle && baseDirection === "any" ? directions[(id + cycle) % directions.length] : baseDirection,
+      direction:baseDirection,
       special:LEVEL_SPECIALS[templateIndex][id] || null, removed:false
     };
   });
@@ -122,14 +252,15 @@ function startLevel(index) {
   state.blockerFreePieceIds = null;
   el.modal.classList.add("hidden");
   el.levelTitle.textContent = `Уровень ${state.level + 1}`;
-  const hints = [
-    "Снимайте яркие детали. Заблокированную деталь визуально перекрывает деталь сверху.",
-    "Проведите по яркой детали в направлении стрелки. Затем откроется нижняя.",
-    "Сначала снимайте яркие детали. Найдите ключ, чтобы открыть деталь с замком.",
-    "<strong>Хрупкие детали</strong> со значком ◇ извлекайте только точным свайпом по стрелке.",
-    "Снимите три панели со значком <strong>◎</strong>, чтобы открыть скрытое ядро."
-  ];
-  document.getElementById("hint").innerHTML = hints[templateIndex];
+  const hints = {
+    tap: "Снимайте яркие детали. Заблокированную деталь визуально перекрывает деталь сверху.",
+    swipe: "Проведите по яркой детали в направлении стрелки. Затем откроется нижняя.",
+    lock: "Сначала снимайте яркие детали. Найдите ключ, чтобы открыть деталь с замком.",
+    fragile: "<strong>Хрупкие детали</strong> со значком ◇ извлекайте только точным свайпом по стрелке.",
+    hidden: "Снимите три панели со значком <strong>◎</strong>, чтобы открыть скрытое ядро.",
+    all: "Все механики вместе: свайпы, ключи, хрупкие и скрытые детали."
+  };
+  document.getElementById("hint").innerHTML = hints[mechanicForLevel(state.level)];
   render();
   logEvent("level_start", { level: state.level + 1 });
 }
@@ -314,7 +445,7 @@ function render() {
   el.partsLeft.textContent = state.pieces.filter(p => !p.removed).length;
   el.trayCount.textContent = `${state.tray.length} / 7`;
   el.streak.textContent = state.streak;
-  const hasKeys = Object.values(LEVEL_SPECIALS[state.level % LEVELS.length]).some(item => item.kind === "key");
+  const hasKeys = Object.values(LEVEL_SPECIALS[hardenedLevelIndex(state.level)]).some(item => item.kind === "key");
   el.keyStatus.classList.toggle("hidden", !hasKeys);
   el.keys.textContent = state.keys.size;
 }
@@ -355,7 +486,7 @@ function restartGame() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { LEVELS, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds };
+  module.exports = { LEVELS, TYPE_ORDER, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds, mechanicForLevel, paletteBand, paletteSize, hardenedLevelIndex, unlockedTypeNames, newlyUnlockedType, mapTypesForLevel };
 }
 
 if (typeof document !== "undefined") {
