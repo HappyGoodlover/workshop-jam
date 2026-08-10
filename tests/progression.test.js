@@ -1,6 +1,6 @@
 // tests/progression.test.js
 const assert = require("node:assert/strict");
-const { mechanicForLevel, paletteBand, paletteSize, hardenedLevelIndex, unlockedTypeNames, mapTypesForLevel } = require("../game.js");
+const { mechanicForLevel, paletteBand, paletteSize, hardenedLevelIndex, unlockedTypeNames, mapTypesForLevel, showHintIfFirstTime, LEVELS, LEVEL_SPECIALS } = require("../game.js");
 
 assert.deepEqual([0,1,2,3,4].map(mechanicForLevel), ["tap","swipe","swipe","swipe","swipe"]);
 assert.deepEqual([5,6,7,8,9].map(mechanicForLevel), ["lock","lock","lock","lock","lock"]);
@@ -29,3 +29,51 @@ const template = Array(9).fill(["bolt",0,0,10,10,0,[]]);
 const mapped = mapTypesForLevel(template, 5); // level 6
 const counts = {}; mapped.forEach(t => counts[t] = (counts[t]||0)+1);
 Object.values(counts).forEach(c => assert.equal(c % 3, 0, "counts multiple of 3"));
+
+// Hint system and lock placement tests
+assert.ok(typeof showHintIfFirstTime === "function");
+const seen = new Set();
+for (let i = 0; i < 25; i++) {
+  const m = mechanicForLevel(i);
+  if (m !== "tap" && m !== "all") seen.add(m);
+}
+assert.ok(seen.has("swipe") && seen.has("lock") && seen.has("fragile") && seen.has("hidden"));
+
+// Create test hierarchy with special properties from LEVEL_SPECIALS
+const makeTestTemplate = (templateIndex) => {
+  // Clone the base template with special properties
+  const baseLevel = LEVELS[templateIndex];
+  const specialsForLevel = LEVEL_SPECIALS[templateIndex];
+  
+  // Create array with tracking of original indices for checking lock placement
+  const testPieces = baseLevel.map((piece, originalIdx) => ({
+    ...piece,
+    idx: originalIdx, // keep track of original index for order checking
+    special: specialsForLevel[originalIdx] || null
+  }));
+  
+  // Sort by original index to maintain order
+  testPieces.sort((a, b) => a.idx - b.idx);
+  
+  return testPieces;
+};
+
+// Helper to find lock pieces
+const findLockIndices = (testTemplates) => {
+  const lockIndices = [];
+  testTemplates.forEach(template => {
+    template.forEach(piece => {
+      if (piece.special?.kind === "lock") {
+        lockIndices.push(piece.idx);
+      }
+    });
+  });
+  return lockIndices;
+};
+
+// Lock placement: in each template, any piece with special.kind==="lock" must have index >= 3
+const testTemplates = LEVELS.map((template, index) => makeTestTemplate(index));
+const lockIndices = findLockIndices(testTemplates);
+lockIndices.forEach(idx => {
+  assert.ok(idx >= 3, `lock at index ${idx} < 3`);
+});

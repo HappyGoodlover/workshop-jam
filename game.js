@@ -13,6 +13,47 @@ const TYPES = {
 
 const TYPE_ORDER = Object.keys(TYPES);
 
+const HINT_SEEN_KEY = "workshopJamHintsSeen";
+
+function getSeenHints() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(HINT_SEEN_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function markHintSeen(mechanic) {
+  const seen = getSeenHints();
+  seen.add(mechanic);
+  localStorage.setItem(HINT_SEEN_KEY, JSON.stringify([...seen]));
+}
+
+function showHintIfFirstTime(mechanic) {
+  if (!mechanic || mechanic === "tap" || mechanic === "all") return;
+  const seen = getSeenHints();
+  if (seen.has(mechanic)) return;
+  markHintSeen(mechanic);
+  showHintModal(mechanic);
+}
+
+function showHintModal(mechanic) {
+  const hintData = {
+    swipe: { icon: "↗", title: "Свайп", text: "Проведите по яркой детали в направлении стрелки. Затем откроется нижняя." },
+    lock: { icon: "🔒", title: "Замок", text: "Сначала снимайте яркие детали. Найдите ключ, чтобы открыть деталь с замком." },
+    fragile: { icon: "◇", title: "Хрупкость", text: "Хрупкие детали со значком ◇ извлекайте только точным свайпом по стрелке." },
+    hidden: { icon: "◎", title: "Скрытое", text: "Снимите три панели со значком ◎, чтобы открыть скрытое ядро." }
+  };
+  const data = hintData[mechanic];
+  if (!data) return;
+  el.modalKicker.textContent = data.title;
+  el.modalTitle.textContent = "Новый механизм";
+  el.modalText.innerHTML = data.text;
+  el.modalButton.textContent = "Понял";
+  el.modalButton.dataset.action = "hint-dismiss";
+  el.modal.classList.remove("hidden");
+}
+
 function mechanicForLevel(levelIndex) {
   if (levelIndex < 1) return "tap";
   if (levelIndex < 5) return "swipe";
@@ -171,7 +212,7 @@ const LEVEL_SPECIALS = [
   {},
   {
     2: { kind: "key", key: "brass" },
-    0: { kind: "lock", key: "brass" }
+    3: { kind: "lock", key: "brass" }
   },
   {
     1: { kind: "fragile" },
@@ -252,6 +293,7 @@ function startLevel(index) {
   state.blockerFreePieceIds = null;
   el.modal.classList.add("hidden");
   el.levelTitle.textContent = `Уровень ${state.level + 1}`;
+  showHintIfFirstTime(mechanicForLevel(state.level));
   const hints = {
     tap: "Снимайте яркие детали. Заблокированную деталь визуально перекрывает деталь сверху.",
     swipe: "Проведите по яркой детали в направлении стрелки. Затем откроется нижняя.",
@@ -486,7 +528,7 @@ function restartGame() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { LEVELS, TYPE_ORDER, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds, mechanicForLevel, paletteBand, paletteSize, hardenedLevelIndex, unlockedTypeNames, newlyUnlockedType, mapTypesForLevel };
+  module.exports = { LEVELS, TYPE_ORDER, LEVEL_SPECIALS, overlapRatio, validateLevelOverlaps, depthOf, activeBlockerIds, mechanicForLevel, paletteBand, paletteSize, hardenedLevelIndex, unlockedTypeNames, newlyUnlockedType, mapTypesForLevel, showHintIfFirstTime };
 }
 
 if (typeof document !== "undefined") {
